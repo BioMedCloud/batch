@@ -1,0 +1,4 @@
+# Force all line endings to be LF.
+# This solves the issue of different line endings between a container's OS Linux and a developer's OS Windows,
+# by always using LF even on Windows.
+* text=auto eol=lf

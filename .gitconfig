@@ -1,0 +1,3 @@
+[core]
+    # Ignore file mode (chmod) changes to handle difference between Windows and Linux.
+    filemode = false

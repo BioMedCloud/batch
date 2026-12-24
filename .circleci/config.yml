@@ -1,0 +1,65 @@
+version: 2.1
+
+# These environment variables must be set in the CircleCI project or context:
+#   AWS_ACCOUNT_ID, AWS_REGION, AWS_ECR_REPO, AWS_OIDC_ROLE_NAME
+
+parameters:
+  algorithm:
+    description: Name of the folder in algorithms/ to build. It is also the image tag.
+    type: string
+    default: mock
+
+jobs:
+  build_and_push_image:
+    machine:
+      image: ubuntu-2204:2026.12.1
+    environment:
+      ALGORITHM: << pipeline.parameters.algorithm >>
+    steps:
+      - checkout
+      - run:
+          name: Check the environment variables
+          command: |
+            for name in AWS_ACCOUNT_ID AWS_REGION AWS_ECR_REPO AWS_OIDC_ROLE_NAME CIRCLE_OIDC_TOKEN_V2; do
+              if [ -z "${!name}" ]; then
+                echo "The environment variable ${name} is not set."
+                exit 1
+              fi
+            done
+      - run:
+          name: Build the image
+          no_output_timeout: 20m
+          command: ./scripts/build_image.sh "${ALGORITHM}" biomedcloud-batch:"${ALGORITHM}"
+      - run:
+          name: Install AWS CLI if it is missing
+          command: |
+            if ! command -v aws; then
+              curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+              unzip -q /tmp/awscliv2.zip -d /tmp
+              sudo /tmp/aws/install
+            fi
+      - run:
+          name: Push the image to Amazon ECR
+          no_output_timeout: 20m
+          command: |
+            # AWS CLI uses these variables to assume the role with the CircleCI OIDC token.
+            printf '%s' "${CIRCLE_OIDC_TOKEN_V2}" > /tmp/oidc_token
+            export AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/oidc_token
+            export AWS_ROLE_ARN="arn:aws:iam::${AWS_ACCOUNT_ID}:role/${AWS_OIDC_ROLE_NAME}"
+            export AWS_ROLE_SESSION_NAME=build_and_push_image
+
+            registry="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+            aws ecr get-login-password --region "${AWS_REGION}" \
+              | docker login --username AWS --password-stdin "${registry}"
+
+            # The second tag never moves, so the exact version of an image can always be found again.
+            for tag in "${ALGORITHM}" "${ALGORITHM}-${CIRCLE_SHA1}"; do
+              docker tag biomedcloud-batch:"${ALGORITHM}" "${registry}/${AWS_ECR_REPO}:${tag}"
+              docker push "${registry}/${AWS_ECR_REPO}:${tag}"
+            done
+
+workflows:
+  build_and_push_image:
+    jobs:
+      - build_and_push_image:
+          context: CircleCI_OIDC_Token

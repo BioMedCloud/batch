@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+/secret.json
+.env
+
+# Ignore everything (the code of algorithms) in algorithms/,
+# except algorithms/mock/, which is kept as an example.
+algorithms/*
+!algorithms/mock/
