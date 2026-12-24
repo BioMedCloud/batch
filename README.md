@@ -9,15 +9,15 @@ An image has two layers of code:
 
 It is used together with:
 
-- the algorithms `two_d_gaussian` and `inspr_biplane`, whose code is not published yet;
+- [`algorithms`](https://github.com/BioMedCloud/algorithms), which stores the algorithm `two_d_gaussian`. The algorithm `inspr_biplane` will be added later;
 - [`batch-infra`](https://github.com/BioMedCloud/batch-infra), which deploys the AWS Batch service that runs the images.
 
 ## Add an algorithm
 
-Copy the folder of the algorithm into `algorithms/`:
+Copy the folder of the algorithm from [`algorithms`](https://github.com/BioMedCloud/algorithms) into the folder `algorithms/` of this repo. For example, if both repos are next to each other, run:
 
 ```shell
-cp -r <path_to_the_algorithms>/two_d_gaussian algorithms/
+cp -r ../algorithms/two_d_gaussian algorithms/
 ```
 
 Git ignores everything in `algorithms/` except `mock`, so the copy is not committed to this repo.
