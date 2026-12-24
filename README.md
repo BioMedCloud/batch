@@ -1,6 +1,6 @@
 # BioMedCloud Batch
 
-This is the code repo for the Docker images that BioMedCloud runs on AWS Batch. See [BioMedCloud](https://github.com/yumoye/BioMedCloud) for an overview of all components.
+This is the code repo for the Docker images that BioMedCloud runs on AWS Batch. See [BioMedCloud](https://github.com/BioMedCloud) for an overview of all components.
 
 An image has two layers of code:
 
@@ -10,7 +10,7 @@ An image has two layers of code:
 It is used together with:
 
 - the algorithms `two_d_gaussian` and `inspr_biplane`, whose code is not published yet;
-- [`BioMedCloud-batch-infra`](https://github.com/yumoye/BioMedCloud-batch-infra), which deploys the AWS Batch service that runs the images.
+- [`BioMedCloud-batch-infra`](https://github.com/BioMedCloud/BioMedCloud-batch-infra), which deploys the AWS Batch service that runs the images.
 
 ## Add an algorithm
 
@@ -58,7 +58,7 @@ Build the base image and the final image (using AWS ECR's tag format):
 ./scripts/build_image.sh <algorithm_name> <aws_account_id>.dkr.ecr.<region>.amazonaws.com/<my-repository>:<tag>
 ```
 
-The repository and the tag must match the ones in [`BioMedCloud-batch-infra`](https://github.com/yumoye/BioMedCloud-batch-infra), where the tag is the name of the algorithm.
+The repository and the tag must match the ones in [`BioMedCloud-batch-infra`](https://github.com/BioMedCloud/BioMedCloud-batch-infra), where the tag is the name of the algorithm.
 
 **Note for Docker Desktop on Linux**: Before signing in to Docker Desktop for Linux, you must initialize `pass`. Otherwise will run into [error about pass](https://github.com/docker/docker-credential-helpers/issues/140). Follow the instructions in [Docker doc](https://docs.docker.com/desktop/get-started/#signing-in-with-docker-desktop-for-linux).
 
@@ -156,7 +156,7 @@ AWS_SECRET_ACCESS_KEY=<aws_secret_access_key>
 Preparations for running an image on AWS Batch:
 
 - push the image to AWS ECR;
-- deploy AWS Batch service according to [`BioMedCloud-batch-infra`](https://github.com/yumoye/BioMedCloud-batch-infra);
+- deploy AWS Batch service according to [`BioMedCloud-batch-infra`](https://github.com/BioMedCloud/BioMedCloud-batch-infra);
 - acquire `secret.json`, and then run `upsert_secret.sh` to upload secret to AWS Secrets Manager.
 
 You can submit an AWS Batch job manually on AWS console. You can also let the backend submit an AWS Batch job.
