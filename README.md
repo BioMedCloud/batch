@@ -28,7 +28,7 @@ To write a new algorithm, start from `algorithms/mock/`. The folder must contain
 - `requirements.txt`, with fixed versions;
 - `run.py`, which is called with `--config` (a JSON string), `--input-dir-path` and `--output-dir-path`.
 
-`run.py` must write `preview_image.tiff` and `coordinates.csv` to the output directory. These two files are uploaded separately, and the whole output directory is uploaded as `output.zip`. To report the progress, call `/app/report_progress.py <percentage>`.
+`run.py` must write `preview_image.tiff` and one CSV file with the results to the output directory: `coordinates.csv` for localizations, or another name such as `predictions.csv`. Every file in the top level of the output directory is uploaded separately, and the whole directory is uploaded as `output.zip`. If `run.py` fails, it must return a nonzero exit code. To report the progress, call `/app/report_progress.py <percentage>`.
 
 ## Setup
 

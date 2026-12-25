@@ -51,17 +51,17 @@ result = subprocess.run(["/app/algorithm/run.py",
 
 # Print the results.
 print("Return code:", result.returncode)
+# Stop here if the algorithm failed. Otherwise the job would look like a success.
+result.check_returncode()
 
 # Zip the output directory.
 OUTPUT_ZIP_PATH = TMP_DIR_PATH / 'output.zip'
 create_zip(OUTPUT_DIR_PATH, OUTPUT_ZIP_PATH)
 
 if not is_local_run:
-    # Assume there are "preview_image.tiff" and "coordinates.csv".
-    # Upload files to S3 bucket.
-    upload_file(OUTPUT_DIR_PATH / "preview_image.tiff", payload["bucket"],
-                payload["output_folder"] + "preview_image.tiff")
-    upload_file(OUTPUT_DIR_PATH / "coordinates.csv", payload["bucket"],
-                payload["output_folder"] + "coordinates.csv")
+    # Upload every file in the top level of the output directory, whatever its name is.
+    for path in sorted(OUTPUT_DIR_PATH.iterdir()):
+        if path.is_file():
+            upload_file(path, payload["bucket"], payload["output_folder"] + path.name)
     upload_file(OUTPUT_ZIP_PATH, payload["bucket"],
                 payload["output_folder"] + "output.zip")
